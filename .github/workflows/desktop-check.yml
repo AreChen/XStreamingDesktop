@@ -1,0 +1,38 @@
+name: Desktop regression checks
+on:
+  push:
+    branches: [check/desktop-79-2125df0]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2125df04711fa8bda1dd4b9e2be6f5f2fde27926
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: yarn install --frozen-lockfile
+      - run: node tests/cadence.cjs && node tests/streamDimensions.cjs
+      - if: runner.os == 'Windows'
+        run: |
+          npm install -g node-gyp@11
+          yarn build --win --publish never
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node tests/videoRuntimes.cjs
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          foreach ($file in @('dist/*.zip','dist/*.exe','dist/win-unpacked/resources/video/build/Release/video-worker.exe','dist/win-unpacked/resources/video/build/Release/effects.node')) {
+            if (!(Test-Path $file)) {throw "Missing $file"}
+            Get-Item $file
+          }
+      - if: runner.os == 'Linux'
+        run: |
+          yarn build --linux --publish never
+          ls -lh dist/*.deb dist/*.AppImage
