@@ -1,0 +1,21 @@
+name: Linux build check
+on:
+  push:
+    branches: [check/linux-79-2125df0]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2125df04711fa8bda1dd4b9e2be6f5f2fde27926
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: yarn install --frozen-lockfile
+      - run: node tests/cadence.cjs && node tests/streamDimensions.cjs
+      - run: yarn build --linux --publish never
+      - run: ls -lh dist/*.deb dist/*.AppImage
