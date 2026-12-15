@@ -1,0 +1,50 @@
+name: Desktop regression checks
+on:
+  push:
+    branches: [check/packages-79-6288d4f]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6288d4ff2d934b8e6fd3c92cba3c0850a19af7d2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: yarn install --frozen-lockfile
+      - run: node tests/metalFrames.cjs && node tests/cadence.cjs && node tests/streamDimensions.cjs
+      - if: runner.os == 'Windows'
+        run: |
+          npm install -g node-gyp@11
+          yarn build --win --publish never
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node tests/videoRuntimes.cjs
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          foreach ($file in @('dist/*.zip','dist/*.exe','dist/win-unpacked/resources/video/build/Release/video-worker.exe','dist/win-unpacked/resources/video/build/Release/effects.node')) {
+            if (!(Test-Path $file)) {throw "Missing $file"}
+            Get-Item $file
+          }
+      - if: runner.os == 'Linux'
+        run: |
+          yarn build --linux --publish never
+          ls -lh dist/*.deb dist/*.AppImage
+      - if: runner.os == 'macOS'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          yarn build --mac --publish never
+          hdiutil verify dist/*.dmg
+          app=dist/mac-universal/XStreaming.app/Contents
+          arches=$(lipo -archs "$app/MacOS/XStreaming")
+          echo "$arches"
+          for arch in arm64 x86_64; do echo "$arches" | grep -w "$arch"; done
+          ls "$app/Resources/video/build/metal/"{effects.node,lsfg-metal,libLSFGBridge.dylib,LICENSE-SPIRV-Cross}
+          test -z "$(find "$app/Resources/video" -iname '*.dll' -o -name '*.metallib')"
