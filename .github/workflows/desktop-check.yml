@@ -1,0 +1,59 @@
+name: Desktop regression checks
+on:
+  push:
+    branches: [check/dmabuf-643c30f]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 643c30f5dedbd78824343e5143f2a2b610e0d906
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: yarn install --frozen-lockfile
+      - run: node tests/metalFrames.cjs && node tests/cadence.cjs && node tests/streamDimensions.cjs
+      - if: runner.os == 'Windows'
+        run: |
+          npm install -g node-gyp@11
+          yarn build --win --publish never
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node tests/videoRuntimes.cjs
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          foreach ($file in @('dist/*.zip','dist/win-unpacked/resources/video/build/Release/lsfg-worker.exe','dist/*.exe','dist/win-unpacked/resources/video/build/Release/video-worker.exe','dist/win-unpacked/resources/video/build/Release/effects.node')) {
+            if (!(Test-Path $file)) {throw "Missing $file"}
+            Get-Item $file
+          }
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libvulkan-dev glslang-tools pkg-config \
+            libgstreamer-plugins-bad1.0-dev libgstreamer-plugins-base1.0-dev \
+            libva-dev libdrm-dev libxcb1-dev libxcb-shape0-dev
+          export XS_DMABUF=ON
+          yarn build --linux --publish never
+          ls -lh dist/*.deb dist/*.AppImage
+          dir=dist/linux-unpacked/resources/video/build/linux
+          test -x "$dir/lsfg-worker"
+          test -s "$dir/LICENSE-volk"
+          test -s "$dir/LICENSE-lsfg-vk.md"
+          test -z "$(find dist/linux-unpacked/resources/video -iname '*.dll' -o -iname '*.spv')"
+          node tests/vulkan.cjs "$dir"
+          test -x "$dir/lsfg-dmabuf"
+          ldd "$dir/lsfg-dmabuf"
+          ! ldd "$dir/lsfg-dmabuf" | grep 'not found'
+      - if: runner.os == 'macOS'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          yarn build --mac --publish never
+          ls -lh dist/*.dmg
+      - run: node tests/videoPlatforms.cjs
