@@ -1,0 +1,14 @@
+1c494103a5c709f472c949c3cc296cf0d6a69d0f5dd7564715cef11266434c9c
+a08c5e28504ee0d7f08bca59d5a5f8793e9f7e80ccfd052d7980bc612c57a7bc  XStreamingDesktop.flatpak
+DMA native lsfg-vk: Using FP16 acceleration
+DMA native VA NV12 2560x1440 -> DMA-BUF -> Vulkan
+Screen 0: minimum 16 x 16, current 1920 x 1080, maximum 32767 x 32767
+gamescope connected 1920x1080+0+0 (normal left inverted right x axis y axis) 160mm x 100mm
+   1920x1080    119.93*+
+  Width: 1920
+  Height: 1080
+  Depth: 24
+  Map State: IsViewable
+  -geometry 1920x1080+0+0
+  Long-name                VA-API H.264 Decoder in AMD Ryzen Z1 Extreme
+  Version                  1.26.11
