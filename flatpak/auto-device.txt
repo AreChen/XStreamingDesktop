@@ -1,0 +1,21 @@
+Flatpak commit
+7bbac3f043b5bdb8dbecf4dfc88a1d6d90e4d01c4e054656aea50407b2d082a5
+io.github.Geocld.XStreamingDesktop	7bbac3f043b5
+1789fac72682cb2ad9790e2506adce2d52c775281bdcf4da03fd280d45ccc883  XStreamingDesktop-direct.flatpak
+{'resolution': 1440, 'frame_generation': 'lsfg', 'frame_generation_fps': '30', 'metal_factor': '0', 'fsr': False, 'force_software_decode': False, 'video_format': ''}
+COMMAND             ELAPSED
+lsfg-dmabuf           00:26
+DMA native lsfg-vk: Using FP16 acceleration
+DMA native VA NV12 2560x1440 -> DMA-BUF -> Vulkan
+Screen 0: minimum 16 x 16, current 1920 x 1080, maximum 32767 x 32767
+gamescope connected 1920x1080+0+0 (normal left inverted right x axis y axis) 160mm x 100mm
+   1920x1080    119.93*+
+  Width: 1920
+  Height: 1080
+  Depth: 24
+  Map State: IsViewable
+  -geometry 1920x1080+0+0
+  Long-name                VA-API H.264 Decoder in AMD Ryzen Z1 Extreme
+  Version                  1.26.11
+XS_LSFG_FLOW=75
+drm-pdev:	0000:09:00.0
