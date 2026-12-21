@@ -17,7 +17,9 @@ Values in FPS. Output includes sampled originals. Figures above use client count
 
 [2×](windows-2x.jpg) · [3×](windows-3x.jpg) · [Settings](windows-menu.jpg) · [HUD crops](samples.png) · [CSV](windows.csv)
 
-Two 19-second window captures. Nine HUD readings per mode at 1, 3, …, 17 seconds, evenly weighted. The crop sheet shows 2× above 3× in chronological order. The receiver drop counter reads zero at each point. A roughly 60 FPS draw rate limits the visible benefit of 3× in this session.
+Two 19-second window captures. Nine HUD readings per mode at 1, 3, …, 17 seconds, evenly weighted. The crop sheet shows 2× above 3× in chronological order. The receiver drop counter reads zero at each point.
+
+**Windows 3× · 00:09–00:15** — LSFG delivered **90.00 FPS** including originals. Drawing follows the display refresh and Chromium compositor callbacks. The client drew **59.89 FPS** on this setup. This counter measures draw calls, not the panel’s physical refresh rate. The exported video is also limited to 60 FPS.
 
 ## Linux
 
